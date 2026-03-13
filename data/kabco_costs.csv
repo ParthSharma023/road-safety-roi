@@ -1,0 +1,6 @@
+SeverityCode,SeverityLabel,UnitCost
+K,Fatal,12260577
+A,Serious Injury,1307879
+B,Minor Injury,294647
+C,Possible Injury,157021
+O,Property Damage Only,13993
