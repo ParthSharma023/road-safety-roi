@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCA Parameters</title>
+  <script src="./tableau.extensions.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+      padding: 0;
+      margin: 0;
+      font-size: 12px;
+      overflow-x: hidden;
+    }
+
+    /* ── Section ── */
+    .section {
+      background: #fff;
+      padding: 10px 12px;
+      margin-bottom: 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #ccc;
+      margin-left: auto;
+      transition: background 0.3s;
+    }
+    .status-dot.connected { background: #1D9E75; }
+    .status-dot.error     { background: #e74c3c; }
+
+    /* ── 3-column cost param rows ── */
+    .param-trio {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .param-trio:last-of-type { border-bottom: none; }
+
+    .param-cell {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 0;
+    }
+
+    .param-cell + .param-cell {
+      border-left: 1.5px solid #ebebeb;
+      padding-left: 10px;
+      margin-left: 4px;
+    }
+
+    .param-label {
+      font-size: 11px;
+      color: #444;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .param-spacer { flex: 1; }
+
+    .param-input {
+      width: 56px;
+      flex-shrink: 0;
+      background: #f5f5f5;
+      border: 1.5px solid #ccc;
+      border-radius: 5px;
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      padding: 3px 6px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      -moz-appearance: textfield;
+    }
+    .param-input:focus { border-color: #1D9E75; background: #fff; }
+    .param-input.error { border-color: #e74c3c; color: #e74c3c; }
+    .param-input::-webkit-outer-spin-button,
+    .param-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .param-unit {
+      font-size: 10px;
+      color: #888;
+      width: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ── Slider row — two side by side ── */
+    .slider-pair {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e8e8e8;
+    }
+
+    .slider-half {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slider-half + .slider-half {
+      border-left: 1.5px solid #ebebeb;
+      padding-left: 10px;
+    }
+
+    .slider-label {
+      font-size: 11px;
+      color: #444;
+      font-weight: 500;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      position: relative;
+      padding-bottom: 11px;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: #ddd;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #444;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #888;
+      transition: transform 0.1s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    input[type=range]::-moz-range-thumb {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #444;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #888;
+    }
+
+    .slider-hints {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5px;
+      color: #bbb;
+      pointer-events: none;
+    }
+
+    .slider-val-input {
+      width: 36px;
+      flex-shrink: 0;
+      background: #f5f5f5;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      color: #111;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      padding: 2px 4px;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.15s;
+    }
+    .slider-val-input:focus { border-color: #1D9E75; background: #fff; }
+    .slider-val-input::-webkit-outer-spin-button,
+    .slider-val-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .slider-unit {
+      font-size: 10px;
+      color: #888;
+      width: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ── KABCO 5-col ── */
+    .kabco-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .kabco-card {
+      background: #f7f7f7;
+      border: 1.5px solid #e4e4e4;
+      border-radius: 6px;
+      padding: 6px 5px 5px;
+    }
+
+    .kabco-card-header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .kabco-badge {
+      width: 15px; height: 15px;
+      border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .badge-k { background: #c0392b; }
+    .badge-a { background: #e67e22; }
+    .badge-b { background: #d4ac0d; }
+    .badge-c { background: #27ae60; }
+    .badge-o { background: #2980b9; }
+
+    .kabco-card-label {
+      font-size: 9.5px;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .kabco-card-input {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      color: #111;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 2px;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.15s;
+    }
+    .kabco-card-input:focus { border-color: #1D9E75; }
+    .kabco-card-input.error { border-color: #e74c3c; color: #e74c3c; }
+    .kabco-card-input::-webkit-outer-spin-button,
+    .kabco-card-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .msg { font-size: 10px; color: #999; text-align: center; padding: 4px 0; }
+    .msg.err { color: #e74c3c; }
+
+    .debug-box {
+      display: none;
+      font-size: 10px; color: #999;
+      background: #fafafa; border: 1px solid #eee;
+      border-radius: 5px; padding: 6px; margin-bottom: 6px;
+      white-space: pre-wrap; max-height: 70px; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="debugBox" class="debug-box"></div>
+  <div id="root"></div>
+
+  <script>
+    const COST_PARAMS = [
+      { name: "Initial Cost",  label: "Initial cost",  min: 0,    max: 10000, step: 25,   unit: "$K", default: 785  },
+      { name: "Annual OM",     label: "Annual O&M",    min: 0,    max: 500,   step: 1,    unit: "$K", default: 22   },
+      { name: "Rehab Cost",    label: "Rehab cost",    min: 0,    max: 5000,  step: 25,   unit: "$K", default: 180  },
+      { name: "Salvage Value", label: "Salvage value", min: 0,    max: 5000,  step: 10,   unit: "$K", default: 120  },
+      { name: "Rehab Year",    label: "Rehab year",    min: 1,    max: 49,    step: 1,    unit: "yr", default: 10   },
+      { name: "CMF Value",     label: "CMF value",     min: 0.01, max: 2.0,   step: 0.01, unit: "",   default: 0.75 },
+    ];
+
+    const SLIDER_PARAMS = [
+      { name: "Discount Rate",   label: "Discount rate",   min: 0, max: 20, step: 0.1, unit: "%",  default: 5.5 },
+      { name: "Analysis Period", label: "Analysis period", min: 1, max: 50, step: 1,   unit: "yr", default: 30  },
+    ];
+
+    const KABCO_PARAMS = [
+      { name: "Crash K", label: "Fatal",    badge: "K", cls: "badge-k", min: 0, max: 99,  step: 1, default: 2  },
+      { name: "Crash A", label: "Serious",  badge: "A", cls: "badge-a", min: 0, max: 99,  step: 1, default: 5  },
+      { name: "Crash B", label: "Minor",    badge: "B", cls: "badge-b", min: 0, max: 99,  step: 1, default: 8  },
+      { name: "Crash C", label: "Possible", badge: "C", cls: "badge-c", min: 0, max: 99,  step: 1, default: 3  },
+      { name: "Crash O", label: "PDO",      badge: "O", cls: "badge-o", min: 0, max: 999, step: 1, default: 24 },
+    ];
+
+    let tableauParams = {}, paramEls = {}, connected = false;
+
+    function debug(msg) {
+      const b = document.getElementById("debugBox");
+      console.log(msg);
+      if (b) { b.textContent += "\n" + msg; b.scrollTop = b.scrollHeight; }
+    }
+
+    function fmt(val, step) {
+      return step < 1 ? Number(val).toFixed(2) : String(Number(val));
+    }
+
+    function parseVal(raw, p) {
+      const n = parseFloat(raw);
+      if (isNaN(n) || n < p.min || n > p.max) return null;
+      return Math.round(n * (1 / p.step)) / (1 / p.step);
+    }
+
+    async function push(p, val) {
+      if (connected && tableauParams[p.name]) {
+        try { await tableauParams[p.name].changeValueAsync(val); }
+        catch (e) { debug("ERR " + p.name + ": " + (e.message || e)); }
+      }
+    }
+
+    function attachText(input, p, getAlt) {
+      input.addEventListener("focus", () => input.select());
+      input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+      input.addEventListener("blur", () => {
+        const val = parseVal(input.value, p);
+        if (val === null) {
+          input.classList.add("error");
+          const fallback = (connected && tableauParams[p.name])
+            ? tableauParams[p.name].currentValue.value
+            : (getAlt ? getAlt() : p.default);
+          input.value = fmt(fallback, p.step);
+          setTimeout(() => input.classList.remove("error"), 800);
+        } else {
+          input.classList.remove("error");
+          input.value = fmt(val, p.step);
+          push(p, val);
+        }
+      });
+    }
+
+    function makeParamCell(p) {
+      const cell = document.createElement("div");
+      cell.className = "param-cell";
+
+      const lbl = document.createElement("span");
+      lbl.className = "param-label";
+      lbl.textContent = p.label;
+
+      const spacer = document.createElement("div");
+      spacer.className = "param-spacer";
+
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.className = "param-input";
+      inp.value = fmt(p.default, p.step);
+      attachText(inp, p, null);
+
+      const unit = document.createElement("span");
+      unit.className = "param-unit";
+      unit.textContent = p.unit;
+
+      cell.appendChild(lbl);
+      cell.appendChild(spacer);
+      cell.appendChild(inp);
+      cell.appendChild(unit);
+
+      paramEls[p.name] = { input: inp, slider: null, step: p.step };
+      return cell;
+    }
+
+    function buildCostSection() {
+      const sec = document.createElement("div");
+      sec.className = "section";
+
+      const hdr = document.createElement("div");
+      hdr.className = "section-header";
+      hdr.innerHTML = `<span class="section-title">Cost Parameters</span>`;
+      const dot = document.createElement("div");
+      dot.className = "status-dot"; dot.id = "statusDot";
+      hdr.appendChild(dot);
+      sec.appendChild(hdr);
+
+      // 3 per row
+      for (let i = 0; i < COST_PARAMS.length; i += 3) {
+        const trio = document.createElement("div");
+        trio.className = "param-trio";
+        for (let j = i; j < i + 3 && j < COST_PARAMS.length; j++) {
+          trio.appendChild(makeParamCell(COST_PARAMS[j]));
+        }
+        sec.appendChild(trio);
+      }
+
+      // Sliders — side by side in one row
+      const sliderPair = document.createElement("div");
+      sliderPair.className = "slider-pair";
+
+      SLIDER_PARAMS.forEach(p => {
+        const half = document.createElement("div");
+        half.className = "slider-half";
+
+        const lbl = document.createElement("span");
+        lbl.className = "slider-label"; lbl.textContent = p.label;
+
+        const wrap = document.createElement("div");
+        wrap.className = "slider-wrap";
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = p.min; slider.max = p.max; slider.step = p.step; slider.value = p.default;
+
+        const hints = document.createElement("div");
+        hints.className = "slider-hints";
+        hints.innerHTML = `<span>${p.min}</span><span>${p.max}${p.unit}</span>`;
+
+        wrap.appendChild(slider);
+        wrap.appendChild(hints);
+
+        const valInp = document.createElement("input");
+        valInp.type = "text"; valInp.className = "slider-val-input";
+        valInp.value = fmt(p.default, p.step);
+
+        const unit = document.createElement("span");
+        unit.className = "slider-unit"; unit.textContent = p.unit;
+
+        slider.addEventListener("input",  () => { valInp.value = fmt(slider.value, p.step); });
+        slider.addEventListener("change", () => push(p, parseFloat(slider.value)));
+        attachText(valInp, p, () => slider.value);
+        valInp.addEventListener("blur", () => {
+          const v = parseVal(valInp.value, p);
+          if (v !== null) slider.value = v;
+        });
+
+        half.appendChild(lbl);
+        half.appendChild(wrap);
+        half.appendChild(valInp);
+        half.appendChild(unit);
+        sliderPair.appendChild(half);
+
+        paramEls[p.name] = { input: valInp, slider, step: p.step };
+      });
+
+      sec.appendChild(sliderPair);
+      return sec;
+    }
+
+    function buildKabcoSection() {
+      const sec = document.createElement("div");
+      sec.className = "section";
+
+      const hdr = document.createElement("div");
+      hdr.className = "section-header";
+      hdr.innerHTML = `<span class="section-title">Crash Frequency (Annual)</span>`;
+      sec.appendChild(hdr);
+
+      const grid = document.createElement("div");
+      grid.className = "kabco-grid";
+
+      KABCO_PARAMS.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "kabco-card";
+
+        const cardHdr = document.createElement("div");
+        cardHdr.className = "kabco-card-header";
+
+        const badge = document.createElement("div");
+        badge.className = `kabco-badge ${p.cls}`;
+        badge.textContent = p.badge;
+
+        const lbl = document.createElement("div");
+        lbl.className = "kabco-card-label";
+        lbl.textContent = p.label;
+
+        cardHdr.appendChild(badge);
+        cardHdr.appendChild(lbl);
+
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.className = "kabco-card-input";
+        inp.value = String(p.default);
+        attachText(inp, p, null);
+
+        card.appendChild(cardHdr);
+        card.appendChild(inp);
+        grid.appendChild(card);
+
+        paramEls[p.name] = { input: inp, slider: null, step: p.step };
+      });
+
+      sec.appendChild(grid);
+      return sec;
+    }
+
+    function buildUI(isConnected) {
+      connected = isConnected;
+      const root = document.getElementById("root");
+      root.innerHTML = "";
+      root.appendChild(buildCostSection());
+      root.appendChild(buildKabcoSection());
+      if (!isConnected) {
+        const msg = document.createElement("div");
+        msg.className = "msg err";
+        msg.textContent = "Preview mode — not connected to Tableau";
+        root.appendChild(msg);
+      }
+    }
+
+    async function syncAll() {
+      const all = await tableau.extensions.dashboardContent.dashboard.getParametersAsync();
+      all.forEach(param => {
+        tableauParams[param.name] = param;
+        const el = paramEls[param.name];
+        if (el) {
+          const v = param.currentValue.value;
+          el.input.value = fmt(v, el.step);
+          if (el.slider) el.slider.value = v;
+        }
+      });
+    }
+
+    async function init() {
+      try {
+        await tableau.extensions.initializeAsync();
+        const all = await tableau.extensions.dashboardContent.dashboard.getParametersAsync();
+        all.forEach(p => { tableauParams[p.name] = p; });
+        buildUI(true);
+        await syncAll();
+        document.getElementById("statusDot").classList.add("connected");
+        all.forEach(p => {
+          p.addEventListener(tableau.TableauEventType.ParameterChanged, async () => {
+            try { await syncAll(); } catch(e) { debug("sync err: " + e.message); }
+          });
+        });
+      } catch (err) {
+        buildUI(false);
+        const dot = document.getElementById("statusDot");
+        if (dot) dot.classList.add("error");
+        debug("init failed: " + (err && err.message ? err.message : err));
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
